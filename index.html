@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name Oracle — Discover Your Name's Soul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: #7a6130;
+      --bg: #0c0a0e;
+      --bg-card: #13111a;
+      --bg-surface: #1a1724;
+      --text: #f0e8d8;
+      --text-muted: #9e8f78;
+      --border: rgba(201, 168, 76, 0.18);
+    }
+    html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: 'Jost', sans-serif; font-weight: 300; overflow-x: hidden; }
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1.5rem; }
+
+    .intro { text-align: center; max-width: 600px; margin-bottom: 3.5rem; }
+    .oracle-mark { display: inline-block; width: 52px; height: 52px; margin-bottom: 1.8rem; }
+    .oracle-mark svg { width: 100%; height: 100%; }
+    h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 6vw, 4.2rem); font-weight: 300; letter-spacing: 0.02em; line-height: 1.1; color: var(--gold-light); margin-bottom: 1rem; }
+    h1 em { font-style: italic; color: var(--text); }
+    .tagline { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .input-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem 2.8rem; width: 100%; max-width: 480px; text-align: center; }
+    .input-label { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: var(--text-muted); margin-bottom: 1.4rem; letter-spacing: 0.04em; }
+    .name-input { width: 100%; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.4rem; font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; color: var(--text); text-align: center; letter-spacing: 0.12em; outline: none; transition: border-color 0.3s, box-shadow 0.3s; caret-color: var(--gold); }
+    .name-input::placeholder { color: rgba(158,143,120,0.4); letter-spacing: 0.08em; font-size: 1.2rem; }
+    .name-input:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 3px rgba(201,168,76,0.08); }
+    .reveal-btn { margin-top: 1.8rem; width: 100%; background: var(--gold); border: none; border-radius: 8px; padding: 0.95rem 2rem; font-family: 'Jost', sans-serif; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #0c0a0e; cursor: pointer; transition: background 0.25s, transform 0.15s; }
+    .reveal-btn:hover { background: var(--gold-light); }
+    .reveal-btn:active { transform: scale(0.98); }
+    .reveal-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .loading { display: none; flex-direction: column; align-items: center; gap: 1.2rem; margin-top: 2.5rem; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.08em; }
+    .loading.visible { display: flex; }
+    .spinner { width: 36px; height: 36px; border: 1.5px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .results { display: none; width: 100%; max-width: 660px; margin-top: 3rem; animation: fadeUp 0.7s ease forwards; }
+    .results.visible { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .results-name { text-align: center; font-family: 'Cormorant Garamond', serif; font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 300; color: var(--gold-light); letter-spacing: 0.15em; margin-bottom: 0.4rem; }
+    .results-sub { text-align: center; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2.8rem; }
+
+    .insights-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem 2.2rem; margin-bottom: 1.5rem; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.7rem; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* Acrostic */
+    .acrostic-grid { display: flex; flex-direction: column; gap: 0.9rem; }
+    .acrostic-row { display: flex; align-items: baseline; gap: 1.2rem; padding: 0.65rem 0; border-bottom: 1px solid rgba(201,168,76,0.07); animation: fadeUp 0.5s ease forwards; opacity: 0; }
+    .acrostic-row:last-child { border-bottom: none; }
+    .acrostic-letter { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; color: var(--gold); min-width: 2rem; line-height: 1; }
+    .acrostic-word { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; color: var(--text); letter-spacing: 0.06em; flex: 1; }
+    .acrostic-meaning { font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--text-muted); }
+
+    /* Text sections */
+    .insight-text { font-family: 'Cormorant Garamond', serif; font-size: 1.18rem; line-height: 1.85; color: var(--text); font-weight: 300; }
+
+    /* Facts */
+    .facts-list { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; }
+    .facts-list li { display: flex; gap: 1rem; align-items: flex-start; }
+    .fact-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 0.55rem; }
+    .fact-text { font-family: 'Cormorant Garamond', serif; font-size: 1.12rem; line-height: 1.7; color: var(--text); }
+
+    /* Celebrities */
+    .celeb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+    .celeb-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.25s, transform 0.2s; cursor: default; }
+    .celeb-card:hover { border-color: var(--gold-dim); transform: translateY(-2px); }
+    .celeb-img-wrap { width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--bg); }
+    .celeb-img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.4s; }
+    .celeb-card:hover .celeb-img { transform: scale(1.05); }
+    .celeb-no-img { width: 100%; aspect-ratio: 1; background: var(--bg-surface); display: flex; align-items: center; justify-content: center; }
+    .celeb-initials { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold-dim); font-weight: 300; }
+    .celeb-info { padding: 0.75rem 0.85rem; }
+    .celeb-name { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-weight: 400; color: var(--text); line-height: 1.3; margin-bottom: 0.25rem; }
+    .celeb-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; font-family: 'Jost', sans-serif; font-weight: 300; }
+
+    /* Try again */
+    .try-again { text-align: center; margin-top: 2.2rem; }
+    .try-btn { background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 2rem; font-family: 'Jost', sans-serif; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; transition: border-color 0.25s, color 0.25s; }
+    .try-btn:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+
+    /* Error */
+    .error-msg { display: none; text-align: center; color: #e07070; font-size: 0.9rem; margin-top: 1rem; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+    .error-msg.visible { display: block; }
+
+    /* Stagger acrostic */
+    .acrostic-row:nth-child(1)  { animation-delay: 0.05s; }
+    .acrostic-row:nth-child(2)  { animation-delay: 0.12s; }
+    .acrostic-row:nth-child(3)  { animation-delay: 0.19s; }
+    .acrostic-row:nth-child(4)  { animation-delay: 0.26s; }
+    .acrostic-row:nth-child(5)  { animation-delay: 0.33s; }
+    .acrostic-row:nth-child(6)  { animation-delay: 0.40s; }
+    .acrostic-row:nth-child(7)  { animation-delay: 0.47s; }
+    .acrostic-row:nth-child(8)  { animation-delay: 0.54s; }
+    .acrostic-row:nth-child(9)  { animation-delay: 0.61s; }
+    .acrostic-row:nth-child(10) { animation-delay: 0.68s; }
+
+    @media (max-width: 520px) {
+      .input-card { padding: 2rem 1.5rem; }
+      .insights-card { padding: 1.5rem 1.3rem; }
+      .celeb-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="page">
+
+  <div class="intro">
+    <div class="oracle-mark">
+      <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="26" cy="26" r="24" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+        <circle cx="26" cy="26" r="16" stroke="#c9a84c" stroke-width="0.6" opacity="0.4"/>
+        <path d="M26 4 L26 48 M4 26 L48 26" stroke="#c9a84c" stroke-width="0.5" opacity="0.25"/>
+        <path d="M10 10 L42 42 M42 10 L10 42" stroke="#c9a84c" stroke-width="0.4" opacity="0.2"/>
+        <circle cx="26" cy="26" r="4" fill="#c9a84c" opacity="0.8"/>
+        <circle cx="26" cy="26" r="2" fill="#e8c97a"/>
+      </svg>
+    </div>
+    <h1>The <em>Name</em> Oracle</h1>
+    <p class="tagline">Uncover the soul written in your name</p>
+  </div>
+
+  <div class="input-card" id="inputCard">
+    <label class="input-label" for="nameField">Enter your name, seeker</label>
+    <input id="nameField" class="name-input" type="text" placeholder="Your name…" maxlength="40" autocomplete="off" spellcheck="false" />
+    <div class="error-msg" id="errorMsg">The oracle needs a name to read from.</div>
+    <button class="reveal-btn" id="revealBtn" onclick="reveal()">Reveal My Oracle ✦</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span>The oracle is reading your name…</span>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-name" id="resultsName"></div>
+    <div class="results-sub">Your Name's Revelation</div>
+
+    <div class="insights-card">
+      <div class="section-title">✦ Letters of Your Soul</div>
+      <div class="acrostic-grid" id="acrosticGrid"></div>
+    </div>
+
+    <div class="insights-card">
+      <div class="section-title">✦ Origin &amp; Meaning</div>
+      <p class="insight-text" id="originText"></p>
+    </div>
+
+    <div class="insights-card">
+      <div class="section-title">✦ Through the Ages — History</div>
+      <p class="insight-text" id="historyText"></p>
+    </div>
+
+    <div class="insights-card">
+      <div class="section-title">✦ Famous Bearers of This Name</div>
+      <div class="celeb-grid" id="celebGrid"></div>
+    </div>
+
+    <div class="insights-card">
+      <div class="section-title">✦ Fascinating Insights</div>
+      <ul class="facts-list" id="factsList"></ul>
+    </div>
+
+    <div class="try-again">
+      <button class="try-btn" onclick="reset()">Consult the oracle again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* Starfield */
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 160; i++) {
+      stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.2+0.2, speed: Math.random()*0.003+0.001, phase: Math.random()*Math.PI*2 });
+    }
+  }
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = 0.1 + 0.55 * Math.abs(Math.sin(t * s.speed + s.phase));
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(201,168,76,${alpha})`; ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  resize(); initStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+  requestAnimationFrame(drawStars);
+
+  document.getElementById('nameField').addEventListener('keydown', e => { if (e.key === 'Enter') reveal(); });
+
+  async function reveal() {
+    const name = document.getElementById('nameField').value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+    if (!name) { errorMsg.classList.add('visible'); return; }
+    errorMsg.classList.remove('visible');
+    document.getElementById('inputCard').style.display = 'none';
+    document.getElementById('loading').classList.add('visible');
+    document.getElementById('results').classList.remove('visible');
+    try {
+      const res = await fetch('/api/insights', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+      renderResults(name, data);
+    } catch (err) {
+      document.getElementById('loading').classList.remove('visible');
+      document.getElementById('inputCard').style.display = 'block';
+      errorMsg.textContent = 'The oracle encountered an issue. Please try again.';
+      errorMsg.classList.add('visible');
+    }
+  }
+
+  function getInitials(fullName) {
+    return fullName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  }
+
+  function renderResults(name, data) {
+    document.getElementById('loading').classList.remove('visible');
+    document.getElementById('resultsName').textContent = name.toUpperCase();
+
+    /* Acrostic */
+    const grid = document.getElementById('acrosticGrid');
+    grid.innerHTML = '';
+    (data.acrostic || []).forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'acrostic-row';
+      row.innerHTML = `<span class="acrostic-letter">${item.letter}</span><span class="acrostic-word">${item.word}</span><span class="acrostic-meaning">${item.meaning}</span>`;
+      grid.appendChild(row);
+    });
+
+    /* Origin */
+    document.getElementById('originText').textContent = data.origin || '';
+
+    /* History */
+    document.getElementById('historyText').textContent = data.history || '';
+
+    /* Celebrities */
+    const celebGrid = document.getElementById('celebGrid');
+    celebGrid.innerHTML = '';
+    (data.celebrities || []).forEach(celeb => {
+      const card = document.createElement('div');
+      card.className = 'celeb-card';
+      const imgHtml = celeb.image
+        ? `<div class="celeb-img-wrap"><img class="celeb-img" src="${celeb.image}" alt="${celeb.name}" loading="lazy" /></div>`
+        : `<div class="celeb-no-img"><span class="celeb-initials">${getInitials(celeb.name)}</span></div>`;
+      card.innerHTML = `${imgHtml}<div class="celeb-info"><div class="celeb-name">${celeb.name}</div><div class="celeb-desc">${celeb.description}</div></div>`;
+      celebGrid.appendChild(card);
+    });
+
+    /* Facts */
+    const list = document.getElementById('factsList');
+    list.innerHTML = '';
+    (data.facts || []).forEach(fact => {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="fact-dot"></div><span class="fact-text">${fact}</span>`;
+      list.appendChild(li);
+    });
+
+    document.getElementById('results').classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function reset() {
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('nameField').value = '';
+    document.getElementById('inputCard').style.display = 'block';
+    document.getElementById('errorMsg').classList.remove('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
